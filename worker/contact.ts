@@ -96,7 +96,10 @@ export async function handleContactRequest(request: Request, env: ContactEnv): P
     console.error("Contact form email failed.", { status: sent.status, providerMessage: sent.providerMessage });
     return json({
       ok: false,
-      message: "Your enquiry did not send. Please try once more or call 07484 605 599.",
+      // The EV form adds the clickable phone number directly after this message.
+      message: payload.data.service === "EV charger installation"
+        ? "Your enquiry did not send. Please try once more."
+        : "Your enquiry did not send. Please try once more or call 07484 605 599.",
     }, 502);
   }
 
