@@ -122,6 +122,12 @@ function parsePayload(raw: unknown): { ok: true; data: ContactPayload } | { ok: 
     submissionId: clean(value.submissionId, 80),
   };
 
+  if (data.service === "EV charger installation") {
+    const phone = typeof value.phone === "string" ? value.phone.trim() : "";
+    if (phone.length > 30 || !/^\+?[\d\s()./-]+$/.test(phone) || phone.replace(/\D/g, "").length < 7) {
+      return { ok: false, message: "Enter a phone number with at least 7 digits, no letters and at most 30 characters." };
+    }
+  }
   if (data.name.length < 2 || data.phone.length < 7 || data.postcode.length < 2 || data.message.length < 10) {
     return { ok: false, message: "Please complete all required fields with a little more detail." };
   }

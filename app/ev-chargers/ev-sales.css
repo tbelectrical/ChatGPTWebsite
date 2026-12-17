@@ -32,8 +32,7 @@
 .ev-sales-form .form-submit { margin-top: 22px; }
 .ev-sales-form .ev-sales-form-note { margin: 16px 0 0; font-size: 13px; text-align: center; }
 .ev-sales-form-note a { text-decoration: underline; }
-.ev-sales-form .form-success { color: #c5f3cf; }
-.ev-sales-form .form-error { color: #ffc7b8; }
+.ev-sales-form .form-success, .ev-sales-form .form-error { font-size: 14px; line-height: 1.5; }
 .ev-sales-mobile-cta { display: none; }
 .ev-sales-proof { background: var(--yellow); }
 .ev-sales-proof > .shell { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 20px 28px; margin-block: 0; padding: 24px 0; list-style: none; font-size: 13px; font-weight: 700; line-height: 1.5; }

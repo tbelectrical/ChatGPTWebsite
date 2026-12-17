@@ -10,6 +10,15 @@ type ContactFormProps = {
   eicrFocused?: boolean;
 };
 
+function evPhoneError(raw: string) {
+  const phone = raw.trim();
+  if (!raw) return "";
+  if (phone.length > 30 || !/^\+?[\d\s()./-]+$/.test(phone) || phone.replace(/\D/g, "").length < 7) {
+    return "Enter a phone number with at least 7 digits, no letters and at most 30 characters.";
+  }
+  return "";
+}
+
 export function ContactForm({ source = "website", evFocused = false, eicrFocused = false }: ContactFormProps) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error" | "email">("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -18,6 +27,20 @@ export function ContactForm({ source = "website", evFocused = false, eicrFocused
     event.preventDefault();
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
+    if (form.get("service") === "EV charger installation") {
+      const value = (field: string) => String(form.get(field) ?? "").trim();
+      const problem =
+        (value("name").length < 2 && "Please enter at least 2 characters for your name.") ||
+        (!value("phone") && "Please enter your phone number.") ||
+        evPhoneError(value("phone")) ||
+        (value("postcode").length < 2 && "Please enter at least 2 characters for your postcode or area.") ||
+        (value("message").length < 10 && "Please describe the installation in at least 10 characters.");
+      if (problem) {
+        setErrorMessage(problem);
+        setStatus("error");
+        return;
+      }
+    }
     const variant = new URLSearchParams(window.location.search).get("variant") || "long";
     const submissionId = window.crypto.randomUUID();
     const ads = getGoogleAdsTracker();
@@ -85,10 +108,18 @@ export function ContactForm({ source = "website", evFocused = false, eicrFocused
       <div className="form-heading"><span>{eicrFocused ? "EICR quote request" : evFocused ? "EV quote request" : "Quick enquiry"}</span><b>We usually reply within one working day</b></div>
       <label className="form-honeypot" aria-hidden="true">Leave this field empty<input name="website" tabIndex={-1} autoComplete="off" /></label>
       <div className="form-grid">
-        <label><span>Your name *</span><input name="name" autoComplete="name" required placeholder="e.g. Alex Smith" /></label>
-        <label><span>Phone number *</span><input name="phone" type="tel" autoComplete="tel" required placeholder="07..." /></label>
+        <label><span>Your name *</span><input name="name" autoComplete="name" required minLength={evFocused ? 2 : undefined} placeholder="e.g. Alex Smith" /></label>
+        <label>
+          <span>Phone number *</span>
+          <input name="phone" type="tel" autoComplete="tel" required placeholder="07..."
+            onInput={evFocused ? event => {
+              const field = event.currentTarget;
+              field.setCustomValidity(evPhoneError(field.value));
+            } : undefined}
+          />
+        </label>
         <label><span>Email</span><input name="email" type="email" autoComplete="email" placeholder="you@example.com" /></label>
-        <label><span>Postcode / area *</span><input name="postcode" autoComplete="postal-code" required placeholder="e.g. SG5" /></label>
+        <label><span>Postcode / area *</span><input name="postcode" autoComplete="postal-code" required minLength={evFocused ? 2 : undefined} placeholder="e.g. SG5" /></label>
         {eicrFocused && <label className="form-full"><span>Who is the inspection for? *</span><select name="propertyUse" required defaultValue=""><option value="" disabled>Select an option</option><option>Landlord</option><option>Letting agent / property manager</option><option>Homeowner</option><option>Homebuyer</option><option>Business premises</option></select></label>}
         {eicrFocused ? <input type="hidden" name="service" value="Inspection / EICR" /> : evFocused ? <input type="hidden" name="service" value="EV charger installation" /> : <label className="form-full"><span>What can we help with? *</span>
           <select name="service" required defaultValue={evFocused ? "EV charger installation" : ""}>
@@ -96,7 +127,7 @@ export function ContactForm({ source = "website", evFocused = false, eicrFocused
             <option>EV charger installation</option><option>Consumer unit / fuse board</option><option>Rewire or alteration</option><option>Inspection / EICR</option><option>Lighting or power</option><option>Commercial project</option><option>Industrial project</option><option>Fault finding</option><option>Something else</option>
           </select>
         </label>}
-        <label className="form-full"><span>{eicrFocused ? "About the property *" : evFocused ? "Tell us about the installation *" : "Tell us a little about the job *"}</span><textarea name="message" required minLength={eicrFocused ? 10 : undefined} rows={eicrFocused ? 3 : 4} placeholder={eicrFocused ? "e.g. 2-bed rental flat in Hitchin. Report due in December. Let us know about access or a deadline." : evFocused ? "Where would you like the charger fitted? Let us know if you have already chosen one." : "What needs doing, what type of property is it, and when do you need the work?"} /></label>
+        <label className="form-full"><span>{eicrFocused ? "About the property *" : evFocused ? "Tell us about the installation * (at least 10 characters)" : "Tell us a little about the job *"}</span><textarea name="message" required minLength={eicrFocused || evFocused ? 10 : undefined} rows={eicrFocused ? 3 : 4} placeholder={eicrFocused ? "e.g. 2-bed rental flat in Hitchin. Report due in December. Let us know about access or a deadline." : evFocused ? "Where would you like the charger fitted? Let us know if you have already chosen one." : "What needs doing, what type of property is it, and when do you need the work?"} /></label>
       </div>
       <button className="button button-primary form-submit" type="submit" disabled={status === "submitting"}>{status === "submitting" ? "Sending..." : eicrFocused ? "Get my EICR quote" : evFocused ? "Get my free quote" : "Send enquiry"} <span aria-hidden="true">↗</span></button>
       <p className="form-note">We use your details to respond to your enquiry. <a href="/privacy">Read our privacy notice</a>.</p>
