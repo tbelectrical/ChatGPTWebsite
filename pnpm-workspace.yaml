@@ -11,9 +11,9 @@ minimumReleaseAgeExclude:
   - fast-uri@3.1.9
 # npm has matching root overrides in package.json.
 overrides:
-  "ws": "8.21.0"
+  "ws": "8.23.3"
   "esbuild": "0.28.2"
-  "undici": "7.30.1"
+  "undici": "7.30.5"
   "sharp": "0.35.5"
   "image-size": "2.0.3"
   "satori": "0.33.5"
@@ -24,5 +24,5 @@ overrides:
   "zod@^4.0.0": "4.6.6"
   "@vercel/og": "1.0.3"
   "fflate": "0.8.3"
-  # CVE-2026-118764 affects v7-v11.0.0; legacy v3 has a different API and is unaffected.
-  "minimatch@>=7 <11.0.1": "11.0.1"
+  # Keep the legacy 3.x API. Apply the security updates to the modern line.
+  "minimatch@>=7 <11.0.13": "11.0.13"

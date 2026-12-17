@@ -2,9 +2,10 @@ import {existsSync,readFileSync,readdirSync,realpathSync} from 'node:fs';
 import {join,resolve,dirname,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-// Minimum releases addressing the Hostinger findings supplied on 29 Oct 2026.
+// Minimum releases for the site's dependency lines, including the December 2026 Hostinger scan.
 export const minimumVersions = {
-  undici:'7.30.1', ws:'8.21.0', sharp:'0.35.5', esbuild:'0.28.2',
+  undici:'7.30.4', ws:'8.23.2', sharp:'0.35.5', esbuild:'0.28.2',
+  next:'16.5.2', vite:'8.1.7', '@vitejs/plugin-rsc':'0.5.38',
   'image-size':'2.0.3', satori:'0.33.5', '@vercel/og':'1.0.3', fflate:'0.8.3',
   // GHSA-xqc2-xf4c-x3h3: pin this project's React 19.2 line to the patched release.
   'react-server-dom-webpack':'19.2.9',
@@ -13,7 +14,11 @@ export const minimumVersions = {
 // The CVE record was corrected on 3 Nov 2026: minimatch 3.x is not affected.
 // https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/118xxx/CVE-2026-118764.json
 const vulnerableRanges = {
-  minimatch: {introduced:'7.0.0', fixed:'11.0.1', advisory:'CVE-2026-118764'},
+  // The combined affected range extends through 11.0.9. Preserve the legacy 3.x API.
+  minimatch: {
+    introduced:'7.0.0', fixed:'11.0.10',
+    advisory:'CVE-2026-118764, CVE-2026-140008, CVE-2026-140006 or GHSA-3924-r96c-gp9w',
+  },
 };
 
 function compareVersions(actual, expected) {
